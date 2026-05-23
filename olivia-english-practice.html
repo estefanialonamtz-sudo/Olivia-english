@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Olivia's English Practice ✨</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink: #FF6B9D;
+    --purple: #9B5DE5;
+    --blue: #00BBF9;
+    --yellow: #FEE440;
+    --green: #00F5D4;
+    --orange: #FF9A3C;
+    --bg: #FFF5FB;
+    --card: #ffffff;
+    --text: #2D2A4A;
+    --shadow: 0 4px 20px rgba(155,93,229,0.15);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 16px;
+    background-image: radial-gradient(circle at 10% 20%, rgba(255,107,157,0.08) 0%, transparent 50%),
+                      radial-gradient(circle at 90% 80%, rgba(0,187,249,0.08) 0%, transparent 50%);
+  }
+  h1 { font-family:'Fredoka One',cursive; font-size:2rem; text-align:center;
+    background:linear-gradient(135deg,var(--pink),var(--purple));
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; margin-bottom:4px; }
+  .subtitle { text-align:center; color:#999; font-size:0.9rem; margin-bottom:16px; font-weight:700; }
+
+  /* SCORE */
+  .score-display { background:linear-gradient(135deg,var(--yellow),#ffb347); border-radius:16px;
+    padding:14px; text-align:center; margin-bottom:18px; }
+  .score-number { font-family:'Fredoka One',cursive; font-size:2.8rem; color:#7a4000; }
+  .score-label { font-size:0.82rem; font-weight:700; color:#7a4000; }
+
+  /* TABS */
+  .tabs { display:flex; gap:7px; margin-bottom:20px; overflow-x:auto; padding-bottom:4px; scrollbar-width:none; }
+  .tabs::-webkit-scrollbar { display:none; }
+  .tab-btn { font-family:'Fredoka One',cursive; background:white; border:2.5px solid #e8d5f5;
+    border-radius:50px; padding:8px 16px; font-size:0.85rem; cursor:pointer; white-space:nowrap;
+    transition:all 0.2s; color:var(--text); }
+  .tab-btn.active { background:linear-gradient(135deg,var(--pink),var(--purple)); color:white;
+    border-color:transparent; transform:translateY(-2px); box-shadow:0 6px 16px rgba(155,93,229,0.35); }
+
+  .section { display:none; } .section.active { display:block; }
+
+  /* CARD */
+  .card { background:var(--card); border-radius:20px; padding:20px; margin-bottom:18px;
+    box-shadow:var(--shadow); border:2px solid rgba(155,93,229,0.08); }
+  .card-title { font-family:'Fredoka One',cursive; font-size:1.15rem; color:var(--purple); margin-bottom:4px; }
+  .card-subtitle { font-size:0.82rem; color:#aaa; margin-bottom:14px; font-weight:700; }
+  .badge { display:inline-block; background:linear-gradient(135deg,var(--yellow),#ffb347); color:#7a4000;
+    font-size:0.7rem; font-weight:800; padding:3px 10px; border-radius:50px; margin-bottom:10px;
+    text-transform:uppercase; letter-spacing:0.5px; }
+
+  /* TIP BOX */
+  .tip-box { background:linear-gradient(135deg,#fff9e6,#fff3cd); border-radius:14px; padding:14px;
+    margin-bottom:18px; border-left:5px solid var(--yellow); }
+  .tip-title { font-family:'Fredoka One',cursive; font-size:0.95rem; color:#856404; margin-bottom:5px; }
+  .tip-box ul { padding-left:16px; font-size:0.85rem; color:#666; line-height:1.8; }
+
+  /* INPUTS */
+  .answer-input { width:100%; border:2.5px solid #e0d0f5; border-radius:10px; padding:10px 14px;
+    font-family:'Nunito',sans-serif; font-size:0.93rem; background:white; color:var(--text);
+    transition:border 0.2s; outline:none; resize:none; }
+  .answer-input:focus { border-color:var(--purple); }
+  .check-btn { font-family:'Fredoka One',cursive; background:linear-gradient(135deg,var(--purple),var(--pink));
+    color:white; border:none; border-radius:50px; padding:9px 22px; font-size:0.95rem; cursor:pointer;
+    margin-top:8px; transition:transform 0.15s,box-shadow 0.15s; box-shadow:0 4px 12px rgba(155,93,229,0.3); }
+  .check-btn:hover { transform:translateY(-2px); }
+
+  /* FEEDBACK */
+  .feedback { margin-top:9px; font-weight:700; font-size:0.88rem; border-radius:8px;
+    padding:8px 13px; display:none; }
+  .feedback.correct { background:#d4fce8; color:#1a7a45; display:block; }
+  .feedback.incorrect { background:#ffe0e8; color:#b0003a; display:block; }
+
+  /* SENTENCE FIX */
+  .sentence-fix { background:#F9F3FF; border-radius:12px; padding:13px 15px; margin-bottom:12px; border-left:4px solid var(--purple); }
+  .sentence-fix .wrong { font-size:0.93rem; color:#555; margin-bottom:8px; }
+  .sentence-fix .wrong span { color:var(--pink); font-weight:700; }
+
+  /* MULTIPLE CHOICE */
+  .choices { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-top:11px; }
+  .choice-btn { background:white; border:2.5px solid #e8d5f5; border-radius:12px; padding:11px;
+    font-family:'Nunito',sans-serif; font-size:0.88rem; font-weight:700; cursor:pointer;
+    transition:all 0.2s; color:var(--text); }
+  .choice-btn:hover { border-color:var(--purple); background:#f9f3ff; transform:translateY(-2px); }
+  .choice-btn.correct-choice { background:#d4fce8; border-color:#1a7a45; color:#1a7a45; }
+  .choice-btn.wrong-choice { background:#ffe0e8; border-color:#b0003a; color:#b0003a; }
+
+  /* SPELLING WORD CARD */
+  .word-card { background:linear-gradient(135deg,#f0e6ff,#e6f6ff); border-radius:16px;
+    padding:18px; margin-bottom:14px; text-align:center; }
+  .word-hint { font-size:0.95rem; color:#666; margin-bottom:8px; font-weight:700; }
+  .word-blanks { font-family:'Fredoka One',cursive; font-size:1.8rem; letter-spacing:5px;
+    color:var(--purple); margin-bottom:14px; }
+  .spell-input { text-align:center; font-size:1.05rem; font-weight:700; text-transform:lowercase;
+    letter-spacing:2px; max-width:200px; margin:0 auto; display:block; }
+
+  /* ===== READING STYLES ===== */
+  .reading-meta { display:flex; gap:8px; align-items:center; margin-bottom:14px; flex-wrap:wrap; }
+  .reading-type { font-size:0.75rem; font-weight:800; padding:4px 12px; border-radius:50px; }
+  .type-story { background:#FFE5F1; color:#C0006A; }
+  .type-info { background:#E5F4FF; color:#0066AA; }
+  .reading-level { font-size:0.75rem; font-weight:700; color:#aaa; }
+
+  .reading-text {
+    background: linear-gradient(135deg, #fdfbff, #f8f4ff);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 16px;
+    border: 2px solid #ede0ff;
+    font-size: 0.95rem;
+    line-height: 1.85;
+    color: #333;
+  }
+  .reading-text h3 { font-family:'Fredoka One',cursive; font-size:1.1rem; color:var(--purple);
+    margin-bottom:10px; text-align:center; }
+  .reading-text p { margin-bottom:8px; }
+
+  .comprehension-title { font-family:'Fredoka One',cursive; font-size:1rem; color:var(--orange);
+    margin-bottom:12px; }
+  .comp-q { background:white; border-radius:12px; padding:14px; margin-bottom:12px;
+    border:2px solid #ffe5cc; }
+  .comp-q-text { font-weight:700; font-size:0.9rem; color:var(--text); margin-bottom:10px; }
+
+  .reading-nav { display:flex; gap:10px; justify-content:space-between; margin-top:14px; }
+  .reading-nav-btn { font-family:'Fredoka One',cursive; border:none; border-radius:50px;
+    padding:10px 22px; font-size:0.9rem; cursor:pointer; transition:all 0.2s; }
+  .btn-prev { background:#f0e6ff; color:var(--purple); }
+  .btn-next { background:linear-gradient(135deg,var(--green),var(--blue)); color:#003333;
+    box-shadow:0 4px 14px rgba(0,187,249,0.3); }
+  .btn-prev:hover,.btn-next:hover { transform:translateY(-2px); }
+
+  .reading-progress { display:flex; gap:6px; justify-content:center; margin-bottom:14px; }
+  .reading-dot { width:10px; height:10px; border-radius:50%; background:#e0d0f5; transition:all 0.3s; }
+  .reading-dot.active { background:var(--purple); transform:scale(1.3); }
+  .reading-dot.done { background:var(--green); }
+
+  /* CONGRATS */
+  .congrats { text-align:center; padding:28px 10px; }
+  .congrats .big-emoji { font-size:3.5rem; }
+  .congrats h2 { font-family:'Fredoka One',cursive; font-size:1.7rem;
+    background:linear-gradient(135deg,var(--pink),var(--purple));
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; margin:10px 0; }
+
+  @media(max-width:480px) { h1{font-size:1.6rem;} .choices{grid-template-columns:1fr;} }
+</style>
+</head>
+<body>
+
+<h1>✨ Olivia's English Practice</h1>
+<p class="subtitle">Spelling · Punctuation · Reading 📚</p>
+
+<div class="score-display">
+  <div class="score-number" id="totalScore">0</div>
+  <div class="score-label">⭐ Stars Earned</div>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="showTab('punct1',this)">📌 Punctuation 1</button>
+  <button class="tab-btn" onclick="showTab('punct2',this)">✏️ Punctuation 2</button>
+  <button class="tab-btn" onclick="showTab('spell1',this)">🔤 Spelling 1</button>
+  <button class="tab-btn" onclick="showTab('spell2',this)">🔤 Spelling 2</button>
+  <button class="tab-btn" onclick="showTab('reading',this)">📖 Readings</button>
+  <button class="tab-btn" onclick="showTab('quiz',this)">🎯 Final Quiz</button>
+</div>
+
+<!-- ===== PUNCTUATION 1 ===== -->
+<div class="section active" id="sect-punct1">
+  <div class="tip-box">
+    <div class="tip-title">💡 Remember!</div>
+    <ul>
+      <li>Every sentence starts with a <strong>Capital Letter</strong>.</li>
+      <li>Sentences end with <strong>. ! ?</strong></li>
+      <li>Names of people and places are <strong>Capitalized</strong>.</li>
+      <li>Use <strong>,</strong> to separate items in a list.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <div class="badge">Session 1 • Fix the Sentences</div>
+    <div class="card-title">📌 Add the missing punctuation</div>
+    <div class="card-subtitle">Rewrite each sentence correctly in the box below.</div>
+    <div class="sentence-fix">
+      <div class="wrong">1. <span>my cat likes fish milk and cheese</span></div>
+      <textarea class="answer-input" rows="2" id="p1q1" placeholder="Write the correct sentence here..."></textarea>
+      <button class="check-btn" onclick="checkPunct('p1q1','My cat likes fish, milk, and cheese.','fb-p1q1')">Check ✓</button>
+      <div class="feedback" id="fb-p1q1"></div>
+    </div>
+    <div class="sentence-fix">
+      <div class="wrong">2. <span>what is your name</span></div>
+      <textarea class="answer-input" rows="2" id="p1q2" placeholder="Write the correct sentence here..."></textarea>
+      <button class="check-btn" onclick="checkPunct('p1q2','What is your name?','fb-p1q2')">Check ✓</button>
+      <div class="feedback" id="fb-p1q2"></div>
+    </div>
+    <div class="sentence-fix">
+      <div class="wrong">3. <span>olivia lives in mexico city</span></div>
+      <textarea class="answer-input" rows="2" id="p1q3" placeholder="Write the correct sentence here..."></textarea>
+      <button class="check-btn" onclick="checkPunct('p1q3','Olivia lives in Mexico City.','fb-p1q3')">Check ✓</button>
+      <div class="feedback" id="fb-p1q3"></div>
+    </div>
+    <div class="sentence-fix">
+      <div class="wrong">4. <span>she has a dog a cat and a rabbit</span></div>
+      <textarea class="answer-input" rows="2" id="p1q4" placeholder="Write the correct sentence here..."></textarea>
+      <button class="check-btn" onclick="checkPunct('p1q4','She has a dog, a cat, and a rabbit.','fb-p1q4')">Check ✓</button>
+      <div class="feedback" id="fb-p1q4"></div>
+    </div>
+    <div class="sentence-fix">
+      <div class="wrong">5. <span>watch out there is a bee</span></div>
+      <textarea class="answer-input" rows="2" id="p1q5" placeholder="Write the correct sentence here..."></textarea>
+      <button class="check-btn" onclick="checkPunct('p1q5','Watch out, there is a bee!','fb-p1q5')">Check ✓</button>
+      <div class="feedback" id="fb-p1q5"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PUNCTUATION 2 ===== -->
+<div class="section" id="sect-punct2">
+  <div class="tip-box">
+    <div class="tip-title">💡 Apostrophes & Commas</div>
+    <ul>
+      <li><strong>it's</strong> = it is &nbsp;|&nbsp; <strong>its</strong> = belonging to it</li>
+      <li><strong>don't</strong> = do not &nbsp;|&nbsp; <strong>can't</strong> = cannot</li>
+      <li>Use a comma after introductory words: <em>Yes, No, Well,</em></li>
+    </ul>
+  </div>
+  <div class="card">
+    <div class="badge">Session 2 • Choose the Correct Version</div>
+    <div class="card-title">✏️ Pick the correctly punctuated sentence</div>
+    <div id="p2-questions"></div>
+  </div>
+</div>
+
+<!-- ===== SPELLING 1 ===== -->
+<div class="section" id="sect-spell1">
+  <div class="tip-box">
+    <div class="tip-title">💡 Spelling Tips</div>
+    <ul>
+      <li><strong>i before e</strong> except after c (believe, receive)</li>
+      <li>Double the consonant before <strong>-ing / -ed</strong> (running, stopped)</li>
+      <li>Drop the <strong>e</strong> before adding <strong>-ing</strong> (make → making)</li>
+    </ul>
+  </div>
+  <div class="card">
+    <div class="badge">Session 3 • Complete the Word</div>
+    <div class="card-title">🔤 Fill in the missing letters</div>
+    <div class="card-subtitle">Look at the hint and type the full word.</div>
+    <div id="spell1-questions"></div>
+  </div>
+</div>
+
+<!-- ===== SPELLING 2 ===== -->
+<div class="section" id="sect-spell2">
+  <div class="tip-box">
+    <div class="tip-title">💡 Common Spelling Patterns</div>
+    <ul>
+      <li>Words ending in <strong>-tion</strong>: nation, station, action</li>
+      <li>Silent letters: <em>kn</em>ife, <em>wr</em>ite, lam<em>b</em></li>
+      <li>Homophones: <strong>there / their / they're</strong> · <strong>to / too / two</strong></li>
+    </ul>
+  </div>
+  <div class="card">
+    <div class="badge">Session 4 • Choose the Correct Spelling</div>
+    <div class="card-title">🔤 Which word is spelled correctly?</div>
+    <div id="spell2-questions"></div>
+  </div>
+</div>
+
+<!-- ===== READINGS ===== -->
+<div class="section" id="sect-reading">
+  <div class="reading-progress" id="reading-dots"></div>
+  <div id="reading-container"></div>
+</div>
+
+<!-- ===== FINAL QUIZ ===== -->
+<div class="section" id="sect-quiz">
+  <div class="card">
+    <div class="badge">⭐ Final Challenge</div>
+    <div class="card-title">🎯 Mixed Practice Quiz</div>
+    <div class="card-subtitle">Spelling + Punctuation + Reading together!</div>
+    <div id="quiz-questions"></div>
+    <div class="congrats" id="quiz-congrats" style="display:none">
+      <div class="big-emoji">🎉</div>
+      <h2>Amazing job, Olivia!</h2>
+      <p style="color:#888;font-weight:700">You finished everything! Keep practicing every day! 🌟</p>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== SCORE =====
+let totalStars = 0;
+function addStar(n=1){totalStars+=n;document.getElementById('totalScore').textContent=totalStars;}
+
+// ===== TABS =====
+function showTab(name,btn){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('sect-'+name).classList.add('active');
+  if(btn) btn.classList.add('active');
+}
+
+// ===== PUNCTUATION CHECK =====
+function normStr(s){return s.trim().toLowerCase().replace(/\s+/g,' ');}
+function checkPunct(inputId,correct,fbId){
+  const val=document.getElementById(inputId).value;
+  const fb=document.getElementById(fbId);
+  if(!val.trim()){fb.className='feedback incorrect';fb.textContent='✏️ Please write your answer first!';return;}
+  if(normStr(val)===normStr(correct)){
+    fb.className='feedback correct';fb.textContent='✅ Great job! Correct! +1 ⭐';
+    addStar(1);document.getElementById(inputId).disabled=true;
+  } else {
+    fb.className='feedback incorrect';fb.textContent='❌ Not quite. Check capitals, commas, and end marks. Try again!';
+  }
+}
+
+// ===== PUNCT 2 =====
+const p2Data=[
+  {q:'Choose the correctly punctuated sentence:',options:["Its a sunny day.","It's a sunny day.","Its' a sunny day.","it's a sunny day."],correct:1,explain:"'It's' = it is. Always use an apostrophe! ✨"},
+  {q:'Which sentence is correct?',options:["Yes I like pizza.","yes, i like pizza.","Yes, I like pizza.","yes I like Pizza."],correct:2,explain:"Capital start, comma after 'Yes', capital 'I'! ✨"},
+  {q:'Choose the correct sentence:',options:["I dont like spiders.","I don't like spiders.","i don't like spiders.","I dont' like spiders."],correct:1,explain:"'Don't' has an apostrophe between n and t. ✨"},
+  {q:'Which option is correctly written?',options:["She went to paris last summer.","she went to Paris last summer.","She went to Paris last summer.","She went to paris Last summer."],correct:2,explain:"Paris is a proper noun — always capitalize! ✨"},
+  {q:'Choose the correct sentence:',options:["Can you help me please?","can you help me please.","Can you help me please.","Can you help me, please?"],correct:3,explain:"Comma before 'please' and '?' for questions. ✨"}
+];
+function buildP2(){
+  const wrap=document.getElementById('p2-questions');
+  p2Data.forEach((item,i)=>{
+    const div=document.createElement('div');div.className='sentence-fix';
+    div.innerHTML=`<div class="wrong" style="color:#333;margin-bottom:10px"><strong>${i+1}. ${item.q}</strong></div>
+    <div class="choices" id="p2c${i}">${item.options.map((o,j)=>`<button class="choice-btn" onclick="checkMC2(${i},${j})">${o}</button>`).join('')}</div>
+    <div class="feedback" id="fb-p2-${i}"></div>`;
+    wrap.appendChild(div);
+  });
+}
+function checkMC2(qi,chosen){
+  const correct=p2Data[qi].correct;
+  const btns=document.querySelectorAll(`#p2c${qi} .choice-btn`);
+  btns.forEach(b=>b.disabled=true);
+  const fb=document.getElementById(`fb-p2-${qi}`);
+  if(chosen===correct){btns[chosen].classList.add('correct-choice');fb.className='feedback correct';fb.textContent='✅ Correct! '+p2Data[qi].explain;addStar(1);}
+  else{btns[chosen].classList.add('wrong-choice');btns[correct].classList.add('correct-choice');fb.className='feedback incorrect';fb.textContent='❌ Not quite. '+p2Data[qi].explain;}
+}
+
+// ===== SPELL 1 =====
+const spell1Data=[
+  {hint:'🐘 A very large grey animal',blanks:'e _ e _ h a n t',answer:'elephant'},
+  {hint:'🌈 What appears after rain',blanks:'r _ _ n b o w',answer:'rainbow'},
+  {hint:'🦋 A flying insect with colorful wings',blanks:'b _ t _ _ r f l y',answer:'butterfly'},
+  {hint:'📚 A place to borrow books',blanks:'l _ b _ a r y',answer:'library'},
+  {hint:'🎂 We celebrate this day every year',blanks:'b _ r t h d _ y',answer:'birthday'},
+  {hint:'🍎 A subject about numbers and counting',blanks:'m _ t h e m _ t _ c s',answer:'mathematics'},
+];
+function buildSpell1(){
+  const wrap=document.getElementById('spell1-questions');
+  spell1Data.forEach((item,i)=>{
+    const div=document.createElement('div');div.className='word-card';
+    div.innerHTML=`<div class="word-hint">${item.hint}</div><div class="word-blanks">${item.blanks}</div>
+    <input class="answer-input spell-input" type="text" id="s1q${i}" placeholder="type the word..."/>
+    <div style="margin-top:10px"><button class="check-btn" onclick="checkSpell('s1q${i}','${item.answer}','fb-s1-${i}')">Check ✓</button></div>
+    <div class="feedback" id="fb-s1-${i}"></div>`;
+    wrap.appendChild(div);
+  });
+}
+function checkSpell(inputId,correct,fbId){
+  const val=document.getElementById(inputId).value.trim().toLowerCase();
+  const fb=document.getElementById(fbId);
+  if(!val){fb.className='feedback incorrect';fb.textContent='✏️ Write your answer first!';return;}
+  if(val===correct){fb.className='feedback correct';fb.textContent=`✅ Yes! "${correct}" is correct! +1 ⭐`;addStar(1);document.getElementById(inputId).disabled=true;}
+  else{fb.className='feedback incorrect';fb.textContent='❌ Try again! Think about each sound. 🔊';}
+}
+
+// ===== SPELL 2 =====
+const spell2Data=[
+  {q:'Which is correct?',options:['recieve','receive','receve','recieive'],correct:1,explain:'i before e EXCEPT after c → receive ✨'},
+  {q:'How do you spell this word?',options:['freind','frend','friend','freiend'],correct:2,explain:'fri-END! Your friend is at the END. ✨'},
+  {q:'Choose the correct spelling:',options:['becuase','because','becaus','becose'],correct:1,explain:'be-CAUSE: Big Elephants Can Always Understand Small Elephants. ✨'},
+  {q:'Which is spelled correctly?',options:['tomorro','tomorow','tomorrow','tomorro'],correct:2,explain:'to-MOR-ROW — double R! ✨'},
+  {q:'Which word is correct?',options:['beutiful','beautiful','beatiful','beutifull'],correct:1,explain:'beau-ti-ful — three syllables! ✨'},
+  {q:'How do you spell it?',options:['diffrent','different','diferent','deffrent'],correct:1,explain:'dif-FER-ent — double f, one r. ✨'},
+];
+function buildSpell2(){
+  const wrap=document.getElementById('spell2-questions');
+  spell2Data.forEach((item,i)=>{
+    const div=document.createElement('div');div.className='sentence-fix';
+    div.innerHTML=`<div class="wrong" style="color:#333;margin-bottom:10px"><strong>${i+1}. ${item.q}</strong></div>
+    <div class="choices" id="s2c${i}">${item.options.map((o,j)=>`<button class="choice-btn" onclick="checkS2(${i},${j})">${o}</button>`).join('')}</div>
+    <div class="feedback" id="fb-s2-${i}"></div>`;
+    wrap.appendChild(div);
+  });
+}
+function checkS2(qi,chosen){
+  const correct=spell2Data[qi].correct;
+  const btns=document.querySelectorAll(`#s2c${qi} .choice-btn`);
+  btns.forEach(b=>b.disabled=true);
+  const fb=document.getElementById(`fb-s2-${qi}`);
+  if(chosen===correct){btns[chosen].classList.add('correct-choice');fb.className='feedback correct';fb.textContent='✅ Correct! '+spell2Data[qi].explain;addStar(1);}
+  else{btns[chosen].classList.add('wrong-choice');btns[correct].classList.add('correct-choice');fb.className='feedback incorrect';fb.textContent='❌ Not quite. '+spell2Data[qi].explain;}
+}
+
+// ===== READINGS =====
+const readings=[
+  {
+    type:'story',
+    typeLabel:'📖 Short Story',
+    title:'The Lost Puppy',
+    emoji:'🐶',
+    text:`<p>One rainy afternoon, Sofia found a small puppy sitting under a bench in the park. The puppy was wet, cold, and shaking. It had big brown eyes and a tiny white spot on its nose.</p>
+    <p>Sofia took off her scarf and wrapped it around the puppy to keep it warm. She looked around the park, but there was nobody searching for a lost dog.</p>
+    <p>"Don't worry," she whispered. "I'll help you find your family."</p>
+    <p>Sofia carried the puppy to the nearest animal shelter. The workers there scanned the puppy and found a microchip. Twenty minutes later, a little boy named Marco came running through the door.</p>
+    <p>"Taco! You're safe!" Marco cried, hugging the puppy tightly.</p>
+    <p>Sofia smiled. Helping someone — even a small puppy — was the best feeling in the world.</p>`,
+    questions:[
+      {q:'Where did Sofia find the puppy?',options:['At school','Under a bench in the park','Inside a shop','At her house'],correct:1},
+      {q:'What did Sofia use to keep the puppy warm?',options:['Her jacket','Her hat','Her scarf','A blanket'],correct:2},
+      {q:'How did the shelter find the puppy\'s owner?',options:['A poster','A phone call','A microchip','Social media'],correct:2},
+      {q:'What was the puppy\'s name?',options:['Bruno','Taco','Marco','Spot'],correct:1},
+      {q:'Which word best describes Sofia?',options:['Lazy','Kind','Scared','Shy'],correct:1},
+    ]
+  },
+  {
+    type:'info',
+    typeLabel:'🔬 Informational Text',
+    title:'Amazing Butterflies',
+    emoji:'🦋',
+    text:`<p>Butterflies are some of the most beautiful insects on Earth. They live on every continent except Antarctica. There are about 20,000 different species of butterflies in the world!</p>
+    <p>A butterfly begins its life as a tiny egg, usually laid on a leaf. When the egg hatches, a caterpillar comes out. The caterpillar eats leaves and grows bigger every day.</p>
+    <p>After a few weeks, the caterpillar forms a protective shell called a chrysalis. Inside the chrysalis, something amazing happens: the caterpillar transforms completely into a butterfly. This process is called metamorphosis.</p>
+    <p>Butterflies use their long, tube-shaped tongue called a proboscis to drink nectar from flowers. As they move from flower to flower, they help plants reproduce — this is called pollination.</p>
+    <p>Some butterflies, like the Monarch butterfly, travel thousands of miles every year to find warm weather. This long journey is called migration.</p>`,
+    questions:[
+      {q:'On which continent do butterflies NOT live?',options:['Asia','Africa','Antarctica','Europe'],correct:2},
+      {q:'What is a chrysalis?',options:['A type of butterfly','A protective shell','A kind of flower','An egg'],correct:1},
+      {q:'What is metamorphosis?',options:['A butterfly\'s tongue','The process of a butterfly migrating','The change from caterpillar to butterfly','A type of egg'],correct:2},
+      {q:'What do butterflies use to drink nectar?',options:['Their wings','Their legs','Their proboscis','Their antennae'],correct:2},
+      {q:'What is migration?',options:['Eating leaves','A long journey to find warm weather','Building a chrysalis','Laying eggs on leaves'],correct:1},
+    ]
+  },
+  {
+    type:'story',
+    typeLabel:'📖 Short Story',
+    title:'The Best Goal',
+    emoji:'⚽',
+    text:`<p>It was the last minute of the championship game. The score was tied 1-1. Everyone in the stadium was holding their breath.</p>
+    <p>Diego received the ball near the center of the field. He was tired — his legs felt like heavy rocks. But he thought of all the early morning practices, all the rainy afternoons running drills, all the times he had wanted to quit but didn't.</p>
+    <p>He dribbled past one defender, then another. The goalkeeper moved to the left. Diego saw his chance.</p>
+    <p>He kicked the ball with everything he had. Time seemed to slow down. The ball curved through the air and landed perfectly in the top right corner of the net.</p>
+    <p>GOAL!</p>
+    <p>His teammates ran toward him, jumping and screaming. Diego looked up at the sky and smiled. All that hard work had been worth it.</p>`,
+    questions:[
+      {q:'What was the score before Diego\'s goal?',options:['0-0','2-1','1-1','3-2'],correct:2},
+      {q:'How did Diego\'s legs feel?',options:['Light and fast','Like heavy rocks','Strong and ready','Perfectly fine'],correct:1},
+      {q:'Where did the ball land in the net?',options:['Bottom left corner','Center of the net','Top right corner','The goalkeeper caught it'],correct:2},
+      {q:'What did Diego think about before kicking?',options:['His family','All his hard work and practice','His team\'s coach','The crowd'],correct:1},
+      {q:'What is the main message of this story?',options:['Soccer is easy to learn','Hard work pays off','Only talented people succeed','Championships are not important'],correct:1},
+    ]
+  },
+  {
+    type:'info',
+    typeLabel:'🔬 Informational Text',
+    title:'Why Do We Need Sleep?',
+    emoji:'😴',
+    text:`<p>Sleep is one of the most important things your body needs to stay healthy. Most children between 6 and 12 years old need between 9 and 12 hours of sleep every night.</p>
+    <p>While you sleep, your brain is very busy. It organizes all the information you learned during the day and stores it in your memory. This is why students who sleep well tend to remember lessons better!</p>
+    <p>Sleep also helps your body grow. A special hormone called the growth hormone is released mostly while you sleep. This hormone helps repair muscles, build bones, and keep your immune system strong.</p>
+    <p>When people don't get enough sleep, they can feel tired, irritable, and have trouble concentrating. Over time, lack of sleep can affect your mood, your health, and even your grades at school.</p>
+    <p>To sleep better, experts suggest going to bed at the same time every night, avoiding screens one hour before bedtime, and keeping your bedroom dark and quiet.</p>`,
+    questions:[
+      {q:'How many hours of sleep do most children aged 6-12 need?',options:['6 to 8 hours','9 to 12 hours','5 to 7 hours','12 to 14 hours'],correct:1},
+      {q:'What does the brain do while you sleep?',options:['It stops working','It organizes and stores information','It grows bigger','It controls your muscles'],correct:1},
+      {q:'What is the growth hormone?',options:['A type of food','Something released during exercise','A hormone released during sleep that helps the body grow','A medicine for sleeping'],correct:2},
+      {q:'Which of these is NOT a suggestion for sleeping better?',options:['Go to bed at the same time every night','Keep your bedroom dark','Use your phone until you fall asleep','Avoid screens one hour before bed'],correct:2},
+      {q:'What can happen if you don\'t sleep enough?',options:['You grow faster','You feel happy and energetic','You have trouble concentrating','Your memory improves'],correct:2},
+    ]
+  },
+];
+
+let currentReading=0;
+const readingAnswered=readings.map(()=>Array(5).fill(false));
+
+function buildReadings(){
+  const dots=document.getElementById('reading-dots');
+  readings.forEach((_,i)=>{
+    const d=document.createElement('div');
+    d.className='reading-dot'+(i===0?' active':'');
+    d.id='rdot'+i;
+    dots.appendChild(d);
+  });
+  renderReading(0);
+}
+
+function renderReading(idx){
+  currentReading=idx;
+  // update dots
+  readings.forEach((_,i)=>{
+    const d=document.getElementById('rdot'+i);
+    d.className='reading-dot';
+    if(i<idx) d.classList.add('done');
+    else if(i===idx) d.classList.add('active');
+  });
+  const r=readings[idx];
+  const container=document.getElementById('reading-container');
+  container.innerHTML=`
+  <div class="card">
+    <div class="reading-meta">
+      <span class="reading-type type-${r.type}">${r.typeLabel}</span>
+      <span class="reading-level">Reading ${idx+1} of ${readings.length}</span>
+    </div>
+    <div class="reading-text">
+      <h3>${r.emoji} ${r.title}</h3>
+      ${r.text}
+    </div>
+    <div class="comprehension-title">📝 Comprehension Questions</div>
+    ${r.questions.map((q,qi)=>`
+      <div class="comp-q">
+        <div class="comp-q-text">${qi+1}. ${q.q}</div>
+        <div class="choices" id="rq${idx}_${qi}">
+          ${q.options.map((o,oi)=>`<button class="choice-btn" onclick="checkReading(${idx},${qi},${oi})">${o}</button>`).join('')}
+        </div>
+        <div class="feedback" id="fb-r${idx}-${qi}"></div>
+      </div>`).join('')}
+    <div class="reading-nav">
+      ${idx>0?`<button class="reading-nav-btn btn-prev" onclick="renderReading(${idx-1})">← Previous</button>`:'<div></div>'}
+      ${idx<readings.length-1?`<button class="reading-nav-btn btn-next" onclick="renderReading(${idx+1})">Next Reading →</button>`:'<button class="reading-nav-btn btn-next" onclick="showTab(\'quiz\',null)">Go to Final Quiz 🎯</button>'}
+    </div>
+  </div>`;
+  // restore answered state
+  r.questions.forEach((q,qi)=>{
+    if(readingAnswered[idx][qi]){
+      const btns=document.querySelectorAll(`#rq${idx}_${qi} .choice-btn`);
+      btns.forEach(b=>b.disabled=true);
+    }
+  });
+  container.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function checkReading(ri,qi,chosen){
+  const correct=readings[ri].questions[qi].correct;
+  const btns=document.querySelectorAll(`#rq${ri}_${qi} .choice-btn`);
+  btns.forEach(b=>b.disabled=true);
+  const fb=document.getElementById(`fb-r${ri}-${qi}`);
+  if(chosen===correct){
+    btns[chosen].classList.add('correct-choice');
+    fb.className='feedback correct';fb.textContent='✅ Correct! Great reading! +1 ⭐';
+    if(!readingAnswered[ri][qi]){addStar(1);readingAnswered[ri][qi]=true;}
+  } else {
+    btns[chosen].classList.add('wrong-choice');btns[correct].classList.add('correct-choice');
+    fb.className='feedback incorrect';fb.textContent='❌ Not quite. Read the text again carefully!';
+    readingAnswered[ri][qi]=true;
+  }
+}
+
+// ===== FINAL QUIZ =====
+const quizData=[
+  {q:'1. Which sentence is correctly written?',options:["my friend lucia loves reading.","My friend Lucia loves reading.","My Friend lucia loves Reading.","my Friend Lucia loves reading."],correct:1,explain:'Capital at start, proper names capitalized. ✨'},
+  {q:'2. Which word is spelled correctly?',options:['writting','writing','writeing','wrighting'],correct:1,explain:'Drop the "e" in write before adding -ing → writing ✨'},
+  {q:'3. Choose the correct sentence:',options:["I can't find my backpack!","I cant find my backpack!","I can't find my backpack.","i can't find my backpack!"],correct:0,explain:"Capital I, apostrophe in can't, exclamation mark. ✨"},
+  {q:'4. Which is the correct spelling?',options:['nessecary','necesary','necessary','neccesary'],correct:2,explain:'one C, double S → nec-ES-SAR-y ✨'},
+  {q:'5. Choose the correctly punctuated sentence:',options:["We need milk eggs and bread.","We need milk, eggs and bread.","We need milk, eggs, and bread.","we need milk eggs and bread!"],correct:2,explain:'Use commas between all items in a list. ✨'},
+  {q:'6. Which word is spelled correctly?',options:['enviroment','environment','enviorment','evironment'],correct:1,explain:'en-vi-RON-ment ✨'},
+  {q:'7. In the story "The Lost Puppy", how did the shelter identify the owner?',options:['A poster on a tree','A phone number on the collar','A microchip','Sofia knew the owner'],correct:2,explain:'The workers scanned the puppy and found a microchip. ✨'},
+  {q:'8. According to "Amazing Butterflies", what is pollination?',options:['A butterfly drinking nectar','Butterflies helping plants reproduce','The metamorphosis process','Migration to warm places'],correct:1,explain:'As butterflies move flower to flower, they help plants reproduce. ✨'},
+];
+
+let quizAnswered=0;
+function buildQuiz(){
+  const wrap=document.getElementById('quiz-questions');
+  quizData.forEach((item,i)=>{
+    const div=document.createElement('div');div.className='sentence-fix';
+    div.innerHTML=`<div class="wrong" style="color:#333;margin-bottom:10px"><strong>${item.q}</strong></div>
+    <div class="choices" id="qzc${i}">${item.options.map((o,j)=>`<button class="choice-btn" onclick="checkQuiz(${i},${j})">${o}</button>`).join('')}</div>
+    <div class="feedback" id="fb-qz-${i}"></div>`;
+    wrap.appendChild(div);
+  });
+}
+function checkQuiz(qi,chosen){
+  const correct=quizData[qi].correct;
+  const btns=document.querySelectorAll(`#qzc${qi} .choice-btn`);
+  btns.forEach(b=>b.disabled=true);
+  const fb=document.getElementById(`fb-qz-${qi}`);
+  if(chosen===correct){btns[chosen].classList.add('correct-choice');fb.className='feedback correct';fb.textContent='✅ Correct! '+quizData[qi].explain;addStar(2);}
+  else{btns[chosen].classList.add('wrong-choice');btns[correct].classList.add('correct-choice');fb.className='feedback incorrect';fb.textContent='❌ '+quizData[qi].explain;}
+  quizAnswered++;
+  if(quizAnswered>=quizData.length){setTimeout(()=>{document.getElementById('quiz-congrats').style.display='block';},500);}
+}
+
+// INIT
+buildP2();buildSpell1();buildSpell2();buildReadings();buildQuiz();
+</script>
+</body>
+</html>
